@@ -44,11 +44,41 @@ export interface RelatedPostsResult {
 	twoHop: RelatedPost[];
 }
 
+function stripFrontmatter(raw: string): string {
+	return raw.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, '');
+}
+
+function stripFencedCodeBlocks(text: string): string {
+	const lines = text.split(/\r?\n/);
+	const kept: string[] = [];
+	let fenceChar: '`' | '~' | null = null;
+	let fenceLen = 0;
+
+	for (const line of lines) {
+		if (!fenceChar) {
+			const openMatch = line.match(/^\s{0,3}(`{3,}|~{3,})/);
+			if (openMatch) {
+				fenceChar = openMatch[1][0] as '`' | '~';
+				fenceLen = openMatch[1].length;
+				continue;
+			}
+			kept.push(line);
+		} else {
+			const closeRe = new RegExp(`^\\s{0,3}${fenceChar}{${fenceLen},}\\s*$`);
+			if (closeRe.test(line)) {
+				fenceChar = null;
+				fenceLen = 0;
+			}
+		}
+	}
+
+	return kept.join('\n');
+}
+
 function removeFrontmatterAndCode(raw: string): string {
-	return raw
-		.replace(/^---[\s\S]*?---\s*/, '')
-		.replace(/```[\s\S]*?```/g, ' ')
-		.replace(/`[^`]*`/g, ' ');
+	const withoutFrontmatter = stripFrontmatter(raw);
+	const withoutFences = stripFencedCodeBlocks(withoutFrontmatter);
+	return withoutFences.replace(/`+[^`]*`+/g, ' ');
 }
 
 /**
@@ -56,9 +86,7 @@ function removeFrontmatterAndCode(raw: string): string {
  * 検索・プレビュー用のプレーンテキストを生成する
  */
 export function stripMarkdown(raw: string): string {
-	return raw
-		.replace(/^---[\s\S]*?---\s*/, '')
-		.replace(/```[\s\S]*?```/g, ' ')
+	return stripFencedCodeBlocks(stripFrontmatter(raw))
 		.replace(/`([^`]+)`/g, '$1')
 		.replace(/!\[.*?\]\(.*?\)/g, '')
 		.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')

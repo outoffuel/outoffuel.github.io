@@ -51,7 +51,7 @@
 						target="_blank"
 						rel="noopener noreferrer"
 						class="external-cta"
-						aria-label={`${post.title} を新しいタブで開く`}
+						aria-label={`${post.title} を開く（新しいタブで開く）`}
 					>
 						<span>{post.title} を開く</span>
 						<span aria-hidden="true">↗</span>
@@ -329,13 +329,14 @@
 		color: var(--md-on-surface);
 		padding: 0.12rem 0.35rem;
 		border-radius: 4px;
-		font-size: 0.9em;
+		font-size: max(0.875rem, 0.9em);
 	}
 
 	.markdown-body :global(pre code) {
 		background-color: transparent;
 		color: inherit;
 		padding: 0;
+		font-size: 1em;
 	}
 
 	.related-network {

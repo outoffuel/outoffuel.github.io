@@ -1,6 +1,9 @@
 import { onNavigate } from '$app/navigation';
+import { decideCardTransition, isPlainPrimaryClick } from './view-transition-guard';
 
 let activeCardId: string | null = null;
+
+export { isPlainPrimaryClick };
 
 export function setActiveTransitionCard(id: string | null): void {
 	activeCardId = id;
@@ -38,6 +41,9 @@ function clearTransitionNames(): void {
 
 export function setupCardViewTransitions(): void {
 	onNavigate((navigation) => {
+		const currentActive = activeCardId;
+		activeCardId = null;
+
 		if (typeof document === 'undefined' || !('startViewTransition' in document)) {
 			return;
 		}
@@ -45,30 +51,31 @@ export function setupCardViewTransitions(): void {
 			return;
 		}
 
-		const fromRoute = navigation.from?.route.id;
-		const toRoute = navigation.to?.route.id;
-		const fromId = navigation.from?.params?.id ?? null;
-		const toId = navigation.to?.params?.id ?? null;
+		const decision = decideCardTransition({
+			fromRoute: navigation.from?.route.id,
+			toRoute: navigation.to?.route.id,
+			fromId: navigation.from?.params?.id ?? null,
+			toId: navigation.to?.params?.id ?? null,
+			activeCardId: currentActive
+		});
 
-		const isToArticle = toRoute === '/[id]' && Boolean(toId);
-		const isBackToTop = fromRoute === '/[id]' && toRoute === '/' && Boolean(fromId);
-
-		if (!isToArticle && !isBackToTop) {
+		if (decision.kind === 'none') {
 			return;
 		}
 
 		clearTransitionNames();
 
-		let sourceEl: HTMLElement | null = null;
-		if (isToArticle) {
-			sourceEl = findCardElement(activeCardId ?? toId);
-		} else if (isBackToTop) {
-			sourceEl = findSheetElement();
+		const sourceEl =
+			decision.kind === 'to-article'
+				? findCardElement(decision.cardId)
+				: findSheetElement();
+
+		// 記事本文内の通常テキストリンク等（対応カードなし）の遷移はアニメーションを挟まず即時切替
+		if (!sourceEl) {
+			return;
 		}
 
-		if (sourceEl) {
-			sourceEl.style.viewTransitionName = 'active-note-card';
-		}
+		sourceEl.style.viewTransitionName = 'active-note-card';
 
 		return new Promise<void>((resolve) => {
 			const doc = document as Document & {
@@ -76,28 +83,25 @@ export function setupCardViewTransitions(): void {
 			};
 
 			const transition = doc.startViewTransition(async () => {
-				if (sourceEl) {
-					sourceEl.style.viewTransitionName = '';
-				}
+				sourceEl.style.viewTransitionName = '';
 				resolve();
 				await navigation.complete;
 
-				let targetEl: HTMLElement | null = null;
-				if (isToArticle) {
-					targetEl = findSheetElement();
-				} else if (isBackToTop) {
-					targetEl = findCardElement(fromId);
-				}
+				const targetEl =
+					decision.kind === 'to-article'
+						? findSheetElement()
+						: findCardElement(decision.cardId);
 
 				if (targetEl) {
 					targetEl.style.viewTransitionName = 'active-note-card';
 				}
 			});
 
-			transition.finished.finally(() => {
-				clearTransitionNames();
-				activeCardId = null;
-			});
+			transition.finished
+				.finally(() => {
+					clearTransitionNames();
+				})
+				.catch(() => {});
 		});
 	});
 }

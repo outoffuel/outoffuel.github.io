@@ -409,7 +409,8 @@
 			overflow-x: auto;
 			scrollbar-width: none;
 			-webkit-overflow-scrolling: touch;
-			padding-bottom: 2px;
+			padding: 6px 4px;
+			margin: -4px 0;
 		}
 
 		.tag-filter-bar::-webkit-scrollbar {

@@ -100,3 +100,26 @@ test('getAllTagsFrom deduplicates case-insensitively and searchPostsFrom matches
 	const filtered = searchPostsFrom(posts, '', 'SNS');
 	assert.deepEqual(filtered.map((p) => p.id), ['b', 'a']);
 });
+
+test('removeFrontmatterAndCode ignores tilde fences, 4-backtick fences, and --- inside YAML values', () => {
+	const raw = [
+		'---',
+		'title: "Alpha --- Beta"',
+		'---',
+		'Real [B](./b.md)',
+		'````md',
+		'```',
+		'[fake-four](./c.md)',
+		'https://fake-four.example',
+		'```',
+		'````',
+		'~~~md',
+		'[fake-tilde](./d.md)',
+		'https://fake-tilde.example',
+		'~~~',
+		'Real URL: https://real.example/profile'
+	].join('\n');
+	const valid = new Set(['a', 'b', 'c', 'd']);
+	assert.deepEqual(extractInternalLinks(raw, valid, 'a'), ['b']);
+	assert.equal(extractExternalUrl(raw), 'https://real.example/profile');
+});

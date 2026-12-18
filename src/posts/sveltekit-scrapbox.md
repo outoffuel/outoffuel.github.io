@@ -6,7 +6,7 @@ tags:
   - SvelteKit
   - Scrapbox
   - TypeScript
-summary: SvelteKitとTypeScriptを組み合わせて、標準MarkdownからScrapbox風のカード型UI・2-hopリンク・機能タグ（#pin / #sns）を自動生成する静的ブログ。
+summary: 'SvelteKitとTypeScriptを組み合わせて、標準MarkdownからScrapbox風のカード型UI・2-hopリンク・機能タグ（#pin / #sns）を自動生成する静的ブログ。'
 ---
 
 ## なぜScrapbox風のUIなのか？

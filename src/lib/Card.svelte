@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { HopType, Post } from './posts';
-	import { setActiveTransitionCard } from './view-transition';
+	import { isPlainPrimaryClick, setActiveTransitionCard } from './view-transition';
 
 	export let post: Post;
 	export let hop: HopType | undefined = undefined;
@@ -21,7 +21,11 @@
 	class:two-hop={hop === '2-hop'}
 	class:compact
 	data-note-card={post.id}
-	on:click={() => setActiveTransitionCard(post.id)}
+	on:click={(event) => {
+		if (isPlainPrimaryClick(event)) {
+			setActiveTransitionCard(post.id);
+		}
+	}}
 >
 	<div class="card-body">
 		{#if hop || post.isPinned || post.isSns}
