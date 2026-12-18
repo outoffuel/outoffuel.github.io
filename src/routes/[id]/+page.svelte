@@ -6,6 +6,12 @@
 	$: postId = $page.params.id ?? '';
 	$: post = getPostById(postId);
 	$: related = getRelatedPosts(postId);
+	$: topicTags = post
+		? post.tags.filter((t) => {
+				const lower = t.toLowerCase();
+				return lower !== 'pin' && lower !== 'sns';
+			})
+		: [];
 </script>
 
 <svelte:head>
@@ -17,19 +23,41 @@
 </div>
 
 {#if post}
-	<article class="scrapbox-page">
+	<article class="scrapbox-page" data-note-sheet={post.id}>
 		<header class="page-header">
 			<div class="page-meta">
 				<time datetime={post.date} class="page-date">{post.date}</time>
 				<span class="page-id">/{post.id}</span>
 			</div>
+
 			<h1 class="page-title">{post.title}</h1>
 
-			<div class="page-tags">
-				{#each post.tags as tag}
-					<span class="tag-pill">#{tag}</span>
+			<div class="page-badges">
+				{#if post.isPinned}
+					<span class="pill pill-pin">📌 #pin</span>
+				{/if}
+				{#if post.isSns}
+					<span class="pill pill-sns">🔗 #sns</span>
+				{/if}
+				{#each topicTags as tag}
+					<span class="pill pill-topic">#{tag}</span>
 				{/each}
 			</div>
+
+			{#if post.isSns && post.externalUrl}
+				<div class="external-cta-wrap">
+					<a
+						href={post.externalUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="external-cta"
+						aria-label={`${post.title} を新しいタブで開く`}
+					>
+						<span>{post.title} を開く</span>
+						<span aria-hidden="true">↗</span>
+					</a>
+				</div>
+			{/if}
 		</header>
 
 		<div class="markdown-body">
@@ -41,10 +69,10 @@
 		</div>
 	</article>
 
-	<section class="related-network">
+	<section class="related-network" aria-label="関連ノート">
 		<div class="hop-section">
 			<div class="hop-header">
-				<span class="hop-indicator one-hop-dot"></span>
+				<span class="hop-indicator one-hop-dot" aria-hidden="true"></span>
 				<h2 class="hop-title">1-hop Links（直接関連）</h2>
 				<span class="hop-count">{related.oneHop.length}</span>
 			</div>
@@ -53,9 +81,9 @@
 			</p>
 
 			{#if related.oneHop.length > 0}
-				<div class="card-grid">
+				<div class="related-grid">
 					{#each related.oneHop as item (item.post.id)}
-						<Card post={item.post} hop="1-hop" via={item.via} />
+						<Card post={item.post} hop="1-hop" via={item.via} compact={true} />
 					{/each}
 				</div>
 			{:else}
@@ -65,62 +93,65 @@
 
 		<div class="hop-section">
 			<div class="hop-header">
-				<span class="hop-indicator two-hop-dot"></span>
+				<span class="hop-indicator two-hop-dot" aria-hidden="true"></span>
 				<h2 class="hop-title">2-hop Links（間接関連）</h2>
 				<span class="hop-count">{related.twoHop.length}</span>
 			</div>
 			<p class="hop-description">
-				1-hopのノートを経由して繋がっている「リンク先のリンク先」のノートです。
+				1-hop のノートを経由して繋がっている「リンク先のリンク先」のノートです。
 			</p>
 
 			{#if related.twoHop.length > 0}
-				<div class="card-grid">
+				<div class="related-grid">
 					{#each related.twoHop as item (item.post.id)}
-						<Card post={item.post} hop="2-hop" via={item.via} />
+						<Card post={item.post} hop="2-hop" via={item.via} compact={true} />
 					{/each}
 				</div>
 			{:else}
-				<p class="empty-hop">2-hopで関連するノートはありません。</p>
+				<p class="empty-hop">2-hop で関連するノートはありません。</p>
 			{/if}
 		</div>
 	</section>
 {:else}
 	<div class="not-found">
 		<h1>ページが見つかりません</h1>
-		<p>指定されたID（<code>{postId}</code>）のノートは存在しません。</p>
+		<p>指定された ID（<code>{postId}</code>）のノートは存在しません。</p>
 		<a href="/" class="back-btn">トップページへ戻る</a>
 	</div>
 {/if}
 
 <style>
 	.breadcrumb {
-		margin-bottom: 1rem;
+		margin-bottom: 0.9rem;
 	}
 
 	.back-link {
 		display: inline-flex;
 		align-items: center;
-		font-size: 0.88rem;
+		min-height: 40px;
+		padding: 0.25rem 0.4rem;
+		border-radius: 8px;
+		font-size: 0.9375rem;
 		font-weight: 600;
-		color: #0d9488;
-		text-decoration: none;
+		color: var(--md-primary);
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 
 	.back-link:hover {
-		text-decoration: underline;
+		background-color: var(--md-surface-container);
 	}
 
 	.scrapbox-page {
-		background: #ffffff;
-		border: 1px solid #e2e8f0;
-		border-radius: 10px;
+		background-color: var(--md-surface-container-lowest);
+		border: 1px solid var(--md-outline-variant);
+		border-radius: var(--radius-sheet);
 		padding: 2rem 2.25rem;
-		box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-		margin-bottom: 2.5rem;
+		margin-bottom: 2rem;
 	}
 
 	.page-header {
-		border-bottom: 1px solid #f1f5f9;
+		border-bottom: 1px solid var(--md-outline-variant);
 		padding-bottom: 1.25rem;
 		margin-bottom: 1.5rem;
 	}
@@ -129,107 +160,194 @@
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
-		font-size: 0.8rem;
-		color: #94a3b8;
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 0.875rem;
+		color: var(--md-on-surface-variant);
+		font-family: var(--font-mono);
 		margin-bottom: 0.5rem;
 	}
 
 	.page-title {
-		margin: 0 0 0.9rem;
-		font-size: 1.65rem;
-		line-height: 1.35;
-		color: #0f172a;
+		margin: 0 0 0.85rem;
+		font-size: 1.625rem;
+		line-height: 1.4;
+		color: var(--md-on-surface);
 	}
 
-	.page-tags {
+	.page-badges {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.45rem;
 	}
 
-	.tag-pill {
-		font-size: 0.8rem;
+	.pill {
+		font-size: 0.875rem;
 		font-weight: 600;
-		color: #0d9488;
-		background: #f0fdfa;
-		border: 1px solid #ccfbf1;
-		padding: 0.18rem 0.6rem;
-		border-radius: 6px;
+		line-height: 1.4;
+		padding: 0.2rem 0.65rem;
+		border-radius: var(--radius-chip);
+	}
+
+	.pill-pin {
+		background-color: var(--pin-bg);
+		color: var(--pin-fg);
+	}
+
+	.pill-sns {
+		background-color: var(--sns-bg);
+		color: var(--sns-fg);
+	}
+
+	.pill-topic {
+		background-color: var(--md-surface-container);
+		color: var(--md-on-surface);
+	}
+
+	.external-cta-wrap {
+		margin-top: 1rem;
+	}
+
+	.external-cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		min-height: 44px;
+		padding: 0.45rem 1.1rem;
+		border-radius: 999px;
+		background-color: var(--md-primary-container);
+		color: var(--md-on-primary-container);
+		font-size: 0.9375rem;
+		font-weight: 700;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.external-cta:hover {
+		background-color: var(--md-primary);
+		color: #ffffff;
 	}
 
 	.markdown-body {
-		line-height: 1.8;
-		color: #334155;
-		font-size: 0.98rem;
+		line-height: 1.75;
+		color: var(--md-on-surface-body);
+		font-size: 1rem;
 	}
 
 	.markdown-body :global(h2) {
-		font-size: 1.28rem;
-		color: #1e293b;
-		margin: 1.8rem 0 0.75rem;
+		font-size: 1.3125rem;
+		line-height: 1.45;
+		color: var(--md-on-surface);
+		margin: 2rem 0 0.85rem;
 		padding-bottom: 0.35rem;
-		border-bottom: 2px solid #f1f5f9;
+		border-bottom: 1px solid var(--md-outline-variant);
+	}
+
+	.markdown-body :global(h3) {
+		font-size: 1.125rem;
+		line-height: 1.5;
+		color: var(--md-on-surface);
+		margin: 1.5rem 0 0.65rem;
 	}
 
 	.markdown-body :global(p) {
-		margin: 0 0 1.1rem;
+		margin: 0 0 1.25rem;
 	}
 
 	.markdown-body :global(ul),
 	.markdown-body :global(ol) {
-		margin: 0 0 1.2rem;
+		margin: 0 0 1.25rem;
 		padding-left: 1.5rem;
 	}
 
 	.markdown-body :global(li) {
-		margin-bottom: 0.35rem;
+		margin-bottom: 0.4rem;
 	}
 
 	.markdown-body :global(a) {
-		color: #2b6cb0;
-		text-decoration: none;
+		color: var(--md-primary);
 		font-weight: 600;
-		border-bottom: 1px dashed #90cdf4;
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 
 	.markdown-body :global(a:hover) {
-		background: #ebf8ff;
+		background-color: var(--md-primary-container);
+		color: var(--md-on-primary-container);
+	}
+
+	/* DADS Notice Block mapping for Markdown blockquotes */
+	.markdown-body :global(blockquote) {
+		margin: 1.25rem 0;
+		padding: 0.9rem 1.1rem;
+		background-color: var(--dads-notice-bg);
+		border-left: 4px solid var(--dads-notice-border);
+		border-radius: 0 10px 10px 0;
+		font-size: 0.9375rem;
+		line-height: 1.65;
+		color: var(--md-on-surface-body);
+	}
+
+	.markdown-body :global(blockquote p:last-child) {
+		margin-bottom: 0;
+	}
+
+	/* DADS Disclosure mapping for HTML <details> in Markdown */
+	.markdown-body :global(details) {
+		margin: 1.25rem 0;
+		padding: 0.85rem 1rem;
+		background-color: var(--md-surface-container-low);
+		border: 1px solid var(--md-outline-variant);
+		border-radius: 10px;
+		font-size: 0.9375rem;
+	}
+
+	.markdown-body :global(summary) {
+		cursor: pointer;
+		font-weight: 600;
+		color: var(--md-primary);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.markdown-body :global(details[open] summary) {
+		margin-bottom: 0.65rem;
 	}
 
 	.markdown-body :global(pre) {
-		background: #1e293b;
-		color: #f8fafc;
+		background-color: #103c48;
+		color: #ece3cc;
 		padding: 1rem 1.2rem;
-		border-radius: 8px;
+		border-radius: 12px;
 		overflow-x: auto;
-		font-size: 0.86rem;
-		line-height: 1.55;
-		margin: 1rem 0 1.25rem;
+		font-size: 0.875rem;
+		line-height: 1.6;
+		margin: 1.25rem 0;
 	}
 
 	.markdown-body :global(code) {
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		background: #f1f5f9;
-		padding: 0.15rem 0.35rem;
+		font-family: var(--font-mono);
+		background-color: var(--md-surface-container);
+		color: var(--md-on-surface);
+		padding: 0.12rem 0.35rem;
 		border-radius: 4px;
-		font-size: 0.88em;
+		font-size: 0.9em;
 	}
 
 	.markdown-body :global(pre code) {
-		background: transparent;
+		background-color: transparent;
+		color: inherit;
 		padding: 0;
 	}
 
 	.related-network {
 		display: flex;
 		flex-direction: column;
-		gap: 2.25rem;
+		gap: 1.5rem;
 	}
 
 	.hop-section {
-		background: #ebedf2;
-		border-radius: 10px;
+		background-color: var(--md-surface-container);
+		border: 1px solid var(--md-outline-variant);
+		border-radius: var(--radius-sheet);
 		padding: 1.35rem 1.4rem;
 	}
 
@@ -241,79 +359,94 @@
 	}
 
 	.hop-indicator {
-		width: 11px;
-		height: 11px;
+		width: 12px;
+		height: 12px;
 		border-radius: 3px;
 		display: inline-block;
 	}
 
 	.one-hop-dot {
-		background: #2b6cb0;
+		background-color: var(--hop1-fg);
 	}
 
 	.two-hop-dot {
-		background: #ed8936;
+		background-color: var(--hop2-fg);
 	}
 
 	.hop-title {
 		margin: 0;
-		font-size: 1.08rem;
+		font-size: 1.125rem;
 		font-weight: 700;
-		color: #1e293b;
+		color: var(--md-on-surface);
 	}
 
 	.hop-count {
-		background: #cbd5e1;
-		color: #1e293b;
-		font-size: 0.75rem;
+		background-color: var(--md-surface-container-lowest);
+		color: var(--md-on-surface);
+		border: 1px solid var(--md-outline-variant);
+		font-size: 0.875rem;
 		font-weight: 700;
-		padding: 0.1rem 0.5rem;
+		padding: 0.05rem 0.55rem;
 		border-radius: 999px;
 	}
 
 	.hop-description {
 		margin: 0 0 1rem;
-		font-size: 0.83rem;
-		color: #64748b;
+		font-size: 0.875rem;
+		color: var(--md-on-surface-variant);
 	}
 
-	.card-grid {
+	.related-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
 		gap: 1rem;
 	}
 
 	.empty-hop {
 		margin: 0;
-		font-size: 0.86rem;
-		color: #64748b;
-		font-style: italic;
+		font-size: 0.9375rem;
+		color: var(--md-on-surface-variant);
 	}
 
 	.not-found {
-		background: #ffffff;
-		border-radius: 10px;
+		background-color: var(--md-surface-container-lowest);
+		border: 1px solid var(--md-outline-variant);
+		border-radius: var(--radius-sheet);
 		padding: 2.5rem;
 		text-align: center;
 	}
 
 	.back-btn {
-		display: inline-block;
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
 		margin-top: 1rem;
-		background: #0d9488;
+		background-color: var(--md-primary);
 		color: #ffffff;
-		padding: 0.55rem 1.15rem;
-		border-radius: 6px;
-		text-decoration: none;
+		padding: 0.55rem 1.25rem;
+		border-radius: 999px;
+		text-decoration: underline;
 		font-weight: 600;
 	}
 
-	@media (max-width: 640px) {
+	@media (max-width: 639px) {
 		.scrapbox-page {
-			padding: 1.35rem 1.15rem;
+			padding: 1.35rem 1.1rem;
+			border-radius: var(--radius-card);
 		}
+
 		.page-title {
-			font-size: 1.35rem;
+			font-size: 1.375rem;
+		}
+
+		.hop-section {
+			padding: 1.1rem 0.95rem;
+			border-radius: var(--radius-card);
+		}
+
+		.related-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0.7rem;
 		}
 	}
 </style>
