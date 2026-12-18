@@ -1,0 +1,136 @@
+:root {
+	/* Selenized Light × Material Design 3 surface hierarchy */
+	--md-surface: #fbf3db;
+	--md-surface-container: #ece3cc;
+	--md-surface-container-low: #f1e8d0;
+	--md-surface-container-lowest: #fdf8e7;
+	--md-surface-card-hover: #fffbef;
+
+	/* Text & contrast (all >= 4.5:1 per DADS) */
+	--md-on-surface: #3a4d53;
+	--md-on-surface-body: #475b61;
+	--md-on-surface-variant: #53676d;
+
+	/* Borders */
+	--md-outline: #b9b19a;
+	--md-outline-variant: #d5cdb6;
+
+	/* Accent & Semantic containers */
+	--md-primary: #0066be;
+	--md-primary-container: #d4e6f5;
+	--md-on-primary-container: #003a6e;
+
+	--hop1-bg: #d4e6f5;
+	--hop1-fg: #004685;
+	--hop2-bg: #f5dfcf;
+	--hop2-fg: #94410d;
+
+	--pin-bg: #e7dfb9;
+	--pin-fg: #594b00;
+	--pin-accent: #8a7300;
+
+	--sns-bg: #dcebe6;
+	--sns-fg: #00574f;
+
+	/* DADS functional tokens */
+	--dads-notice-bg: #ece3cc;
+	--dads-notice-border: #0066be;
+	--dads-focus: #a36800;
+
+	/* Typography & Shape */
+	--font-sans:
+		'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN',
+		'Hiragino Sans', Meiryo, sans-serif;
+	--font-mono: 'Noto Sans Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+	--radius-card: 16px;
+	--radius-sheet: 20px;
+	--radius-chip: 8px;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	font-size: 16px;
+	background-color: var(--md-surface);
+	color: var(--md-on-surface);
+}
+
+body {
+	margin: 0;
+	font-family: var(--font-sans);
+	font-size: 1rem;
+	line-height: 1.7;
+	background-color: var(--md-surface);
+	color: var(--md-on-surface-body);
+	-webkit-font-smoothing: antialiased;
+}
+
+a {
+	color: var(--md-primary);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+:focus-visible {
+	outline: 3px solid var(--dads-focus);
+	outline-offset: 2px;
+}
+
+/* Shared DADS annotation & disclosure primitives */
+.dads-notice {
+	background-color: var(--dads-notice-bg);
+	border-left: 4px solid var(--dads-notice-border);
+	border-radius: 0 10px 10px 0;
+	padding: 0.85rem 1rem;
+	font-size: 0.9375rem;
+	line-height: 1.65;
+	color: var(--md-on-surface-body);
+}
+
+.dads-support-text {
+	margin: 0.35rem 0 0;
+	font-size: 0.875rem;
+	line-height: 1.55;
+	color: var(--md-on-surface-variant);
+}
+
+.dads-disclosure {
+	font-size: 0.9375rem;
+	line-height: 1.65;
+	color: var(--md-on-surface-body);
+}
+
+.dads-disclosure summary {
+	cursor: pointer;
+	color: var(--md-primary);
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	display: inline-block;
+	padding: 0.15rem 0.25rem;
+	border-radius: 6px;
+}
+
+.dads-disclosure .dads-disclosure-body {
+	margin-top: 0.6rem;
+}
+
+/* M3 Container Transform feel via View Transitions API */
+::view-transition-old(active-note-card),
+::view-transition-new(active-note-card) {
+	animation-duration: 240ms;
+	animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
+	}
+}
