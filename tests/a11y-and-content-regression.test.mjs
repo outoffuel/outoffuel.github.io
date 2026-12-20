@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-test('sveltekit-scrapbox.md quotes summary containing #sns so YAML does not strip it as a comment', () => {
-	const md = readFileSync(new URL('../src/posts/sveltekit-scrapbox.md', import.meta.url), 'utf8');
-	assert.match(md, /^summary:\s*['"].*#pin \/ #sns.*自動生成する静的ブログ。['"]$/m);
+test('markdown-guide.md quotes summary containing #sns so YAML does not strip it as a comment', () => {
+	const md = readFileSync(new URL('../src/posts/markdown-guide.md', import.meta.url), 'utf8');
+	assert.match(md, /^summary:\s*['"].*#pin \/ #sns.*['"]$/m);
 });
 
 test('detail page enforces >= 14px code font-size and WCAG 2.5.3 Label in Name on #sns CTA', () => {
